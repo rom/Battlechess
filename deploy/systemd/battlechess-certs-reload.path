@@ -1,0 +1,11 @@
+# Reloads Battlechess when its TLS certificate changes (e.g. after a Let's
+# Encrypt renewal). Enable with:  systemctl enable --now battlechess-certs-reload.path
+[Unit]
+Description=Watch the Battlechess TLS certificate for changes
+
+[Path]
+PathChanged=/etc/battlechess/tls/fullchain.pem
+Unit=battlechess-certs-reload.service
+
+[Install]
+WantedBy=multi-user.target

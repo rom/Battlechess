@@ -1,0 +1,6 @@
+[Unit]
+Description=Reload the Battlechess TLS certificate
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl reload battlechess.service

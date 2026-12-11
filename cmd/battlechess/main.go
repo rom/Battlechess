@@ -153,9 +153,9 @@ func run(args []string) error {
 		log.Warn("sandbox disabled")
 	}
 
-	main := server.HTTPServer(&cfg, srv.Handler(), log)
+	httpSrv := server.HTTPServer(&cfg, srv.Handler(), log)
 	errc := make(chan error, 2)
-	go func() { errc <- main.Serve(ln) }()
+	go func() { errc <- httpSrv.Serve(ln) }()
 	var redirect *http.Server
 	if redirectLn != nil {
 		redirect = server.HTTPServer(&cfg, server.RedirectHandler(cfg.Port, cfg.TLS.ACMEWebroot), log)
@@ -193,7 +193,7 @@ func run(args []string) error {
 			if redirect != nil {
 				redirect.Shutdown(ctx)
 			}
-			err := main.Shutdown(ctx)
+			err := httpSrv.Shutdown(ctx)
 			cancel()
 			return err
 		}

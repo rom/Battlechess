@@ -345,7 +345,7 @@ export function status(pos) {
 export function moveToSAN(pos, m) {
   const from = mFrom(m), to = mTo(m), fl = mFlags(m), pc = Math.abs(pos.b[from]);
   if (fl & F_CASTLE) return to > from ? 'O-O' : 'O-O-O';
-  let s = pc === P ? '' : ' NBRQK'[pc];
+  let s = pc === P ? '' : '  NBRQK'[pc];
   if (pc === P && fl & F_CAP) s += 'abcdefgh'[from & 7];
   else if (pc !== P && pc !== K) {
     const others = pos.legal().filter((x) => x !== m && mTo(x) === to && Math.abs(pos.b[mFrom(x)]) === pc);
@@ -356,6 +356,6 @@ export function moveToSAN(pos, m) {
   }
   if (fl & F_CAP) s += 'x';
   s += sqName(to);
-  if (fl & F_PROMO) s += '=' + ' NBRQ'[mPromo(m)];
+  if (fl & F_PROMO) s += '=' + '  NBRQ'[mPromo(m)];
   return s;
 }

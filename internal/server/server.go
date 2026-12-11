@@ -120,7 +120,7 @@ func (s *Server) secure(next http.Handler) http.Handler {
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "same-origin")
 		h.Set("Cross-Origin-Resource-Policy", "same-origin")
-		h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()")
+		h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=()")
 		h.Set("X-Permitted-Cross-Domain-Policies", "none")
 		if len(s.cfg.FrameAncestors) == 1 && s.cfg.FrameAncestors[0] == "'none'" {
 			h.Set("X-Frame-Options", "DENY")

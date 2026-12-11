@@ -1,0 +1,11 @@
+{
+  "name": "Battlechess",
+  "short_name": "Battlechess",
+  "description": "Chess where every capture is a real-time duel.",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#060b16",
+  "theme_color": "#060b16",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -182,8 +182,14 @@ class App {
   exit() {
     this.audio.stopMusic(0.2);
     if (this.framed) {
+      // The message carries nothing secret; target the parent's origin when
+      // the browser tells us (ancestorOrigins, or the referrer).
       let origin = '*';
-      try { if (document.referrer) origin = new URL(document.referrer).origin; } catch { /* keep * */ }
+      try {
+        const anc = location.ancestorOrigins;
+        if (anc && anc.length && anc[0] !== 'null') origin = anc[0];
+        else if (document.referrer) origin = new URL(document.referrer).origin;
+      } catch { /* keep * */ }
       // the arcade launcher accepts this from the game's frame (see docs/ARCADE.md)
       window.parent.postMessage({ source: 'arcade-bridge', type: 'exit', game: 'battlechess', reason: 'menu' }, origin);
       return;

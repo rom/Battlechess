@@ -1,0 +1,43 @@
+# AppArmor profile for the Battlechess server (Debian/Ubuntu/SUSE).
+# Install:  sudo cp deploy/apparmor/usr.local.bin.battlechess /etc/apparmor.d/
+#           sudo apparmor_parser -r /etc/apparmor.d/usr.local.bin.battlechess
+abi <abi/3.0>,
+include <tunables/global>
+
+profile battlechess /usr/local/bin/battlechess flags=(enforce) {
+  include <abstractions/base>
+  include <abstractions/nameservice>
+
+  capability net_bind_service,
+  capability setpcap,
+  capability setuid,
+  capability setgid,
+
+  network inet stream,
+  network inet6 stream,
+  network unix dgram,
+  signal (receive) peer=unconfined,
+  signal (send, receive) peer=battlechess,
+
+  /usr/local/bin/battlechess mr,
+  /etc/battlechess/ r,
+  /etc/battlechess/** r,
+  /etc/letsencrypt/live/** r,
+  /etc/letsencrypt/archive/** r,
+  owner /var/lib/battlechess/ rw,
+  owner /var/lib/battlechess/** rwk,
+  owner /var/lib/private/battlechess/ rw,
+  owner /var/lib/private/battlechess/** rwk,
+  /etc/localtime r,
+  /usr/share/zoneinfo/** r,
+  /dev/null rw,
+  /proc/sys/net/core/somaxconn r,
+  /sys/kernel/mm/transparent_hugepage/hpage_pmd_size r,
+  owner /proc/@{pid}/** r,
+
+  deny /** x,
+  deny /etc/battlechess/** w,
+  deny ptrace,
+  deny mount,
+  deny /proc/sys/kernel/** w,
+}

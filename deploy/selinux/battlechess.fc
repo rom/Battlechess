@@ -1,0 +1,7 @@
+/usr/local/bin/battlechess                    --  gen_context(system_u:object_r:battlechess_exec_t,s0)
+/etc/battlechess(/.*)?                            gen_context(system_u:object_r:battlechess_etc_t,s0)
+/etc/battlechess/tls(/.*)?                        gen_context(system_u:object_r:battlechess_cert_t,s0)
+/var/lib/battlechess(/.*)?                        gen_context(system_u:object_r:battlechess_var_lib_t,s0)
+/var/lib/private/battlechess(/.*)?                gen_context(system_u:object_r:battlechess_var_lib_t,s0)
+/usr/lib/systemd/system/battlechess.*         --  gen_context(system_u:object_r:battlechess_unit_file_t,s0)
+/etc/systemd/system/battlechess.*             --  gen_context(system_u:object_r:battlechess_unit_file_t,s0)

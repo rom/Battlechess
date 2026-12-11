@@ -1,0 +1,55 @@
+{
+  "listen": "0.0.0.0",
+  "port": 8080,
+  "dataDir": "data",
+  "logLevel": "info",
+  "logFormat": "text",
+  "trustProxyHeaders": false,
+  "trustedProxies": [],
+  "frameAncestors": [
+    "'self'"
+  ],
+  "maxBodyBytes": 4096,
+  "tls": {
+    "enabled": false,
+    "certFile": "",
+    "keyFile": "",
+    "redirectHttpPort": 0,
+    "acmeWebroot": "",
+    "hstsMaxAge": 0,
+    "minVersion": "1.2"
+  },
+  "scores": {
+    "enabled": true,
+    "maxEntries": 10,
+    "submitPerMinute": 6
+  },
+  "game": {
+    "defaultDifficulty": "normal",
+    "lives": 3,
+    "theme": "aurora",
+    "musicVolume": 0.6,
+    "sfxVolume": 0.8,
+    "tideTurns": 12,
+    "fightTimeLimit": 60,
+    "unlockAll": false,
+    "exitUrl": ""
+  },
+  "sandbox": {
+    "enabled": true,
+    "user": "battlechess",
+    "group": "battlechess",
+    "noNewPrivs": true,
+    "landlock": true,
+    "seccomp": true,
+    "dropCapabilities": true,
+    "strict": false
+  },
+  "timeouts": {
+    "readHeader": "5s",
+    "read": "15s",
+    "write": "30s",
+    "idle": "2m0s",
+    "shutdown": "10s"
+  }
+}

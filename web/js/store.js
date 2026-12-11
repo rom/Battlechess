@@ -49,7 +49,6 @@ function defaults(server) {
     aimAssist: true,
     moveHints: true,
     showOdds: true,
-    confirmMoves: false,
     animSpeed: 1,
     particles: 'high',
     shake: !reduce,

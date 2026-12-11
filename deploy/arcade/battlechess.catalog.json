@@ -1,0 +1,45 @@
+{
+  "id": "battlechess",
+  "title": "Battlechess",
+  "tagline": "Chess where every capture is a fight",
+  "description": "Play chess against 40 armies whose captures are settled by real-time duels in a crystal arena. Light and dark squares ebb with the tide, tilting each fight. Bosses every 10 levels, the Eclipse King at level 40, six difficulties from Super Easy to Insane.",
+  "genre": "Strategy",
+  "color": "#64f0d8",
+  "cover": "battlechess.jpg",
+  "players": "1",
+  "tags": ["chess", "40 levels", "bosses", "6 difficulties", "gamepad"],
+  "command": "battlechess",
+  "args": ["-listen", "{address}", "-port", "{port}", "-data-dir", "{data}",
+           "-trusted-proxies", "127.0.0.1/32,::1/128"],
+  "healthPath": "/healthz",
+  "nativeGamepad": true,
+  "highScores": {
+    "paths": ["/api/scores?difficulty=all"],
+    "list": "entries", "name": "name", "score": "score", "date": "date", "detail": "difficulty",
+    "submitPath": "/api/scores"
+  },
+  "controls": [
+    { "keys": "Mouse / touch", "action": "Pick and move pieces" },
+    { "keys": "Arrows / WASD", "action": "Cursor, move in the arena" },
+    { "keys": "Space / J", "action": "Select, attack" },
+    { "keys": "Shift / K", "action": "Special ability" },
+    { "keys": "Esc / P", "action": "Pause" }
+  ],
+  "keys": {
+    "up": "ArrowUp",
+    "down": "ArrowDown",
+    "left": "ArrowLeft",
+    "right": "ArrowRight",
+    "a": "Space",
+    "b": "ShiftLeft",
+    "x": "KeyJ",
+    "y": "KeyK",
+    "start": "Enter",
+    "select": "Escape"
+  },
+  "source": {
+    "repo": "https://github.com/rom/battlechess",
+    "build": "make build",
+    "install": ["bin/battlechess:battlechess"]
+  }
+}

@@ -1,0 +1,16 @@
+## <summary>Battlechess game server.</summary>
+
+########################################
+## <summary>
+##	Read the Battlechess configuration.
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`battlechess_read_config',`
+	gen_require(`
+		type battlechess_etc_t;
+	')
+	read_files_pattern($1, battlechess_etc_t, battlechess_etc_t)
+')

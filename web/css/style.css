@@ -360,3 +360,9 @@ table.scores { width: 100%; border-collapse: collapse; margin-top: .6em; font-va
 }
 @media (max-height: 520px) and (orientation: landscape) { .title { flex-direction: row; } .tagline { display: none; } }
 .noscript { position: fixed; inset: 0; display: grid; place-items: center; }
+
+/* Language flags (flags.css): keep their corner free. The HUD of a paused
+   battle reaches the corner in the arena and on upright screens. */
+.screen:has(> .panel), .screen:has(> .intro-card) { padding-top: calc(52px + var(--safe-t)); }
+.modal .arena-top { visibility: hidden; }
+@media (max-aspect-ratio: 5/4) { .modal .hud-panel { visibility: hidden; } }

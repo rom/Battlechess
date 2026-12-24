@@ -13,6 +13,7 @@ flow like a tide, so the side standing on its own colour fights harder.
 - six difficulties: Super Easy, Easy, Normal, Hard, Super Hard, Insane
 - top 10 per difficulty
 - procedural music for every level, synthesized sound effects
+- English and Swedish: follows the browser, or pick a flag in the top right corner
 - themes, army colours, rebindable keys, gamepad and touch controls
 - responsive: phones, tablets, desktops and 4K TVs
 - one static Go binary with the browser client embedded; hardened for

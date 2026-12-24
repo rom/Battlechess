@@ -7,6 +7,8 @@
 // rank. Pieces: +1..+6 White pawn..king, -1..-6 Black. Moves are integers:
 //   bits 0-5 from, 6-11 to, 12-14 promotion piece, 15+ flags.
 
+import { N_ } from './i18n.js';
+
 export const P = 1, N = 2, B = 3, R = 4, Q = 5, K = 6;
 export const WHITE = 1, BLACK = -1;
 export const F_CAP = 1, F_EP = 2, F_CASTLE = 4, F_DOUBLE = 8, F_PROMO = 16;
@@ -21,7 +23,7 @@ export const fileOf = (sq) => sq & 7;
 export const rankOf = (sq) => sq >> 3;
 export const sqName = (sq) => 'abcdefgh'[sq & 7] + ((sq >> 3) + 1);
 export const parseSq = (s) => 'abcdefgh'.indexOf(s[0]) + (Number(s[1]) - 1) * 8;
-export const PIECE_NAMES = ['', 'Pawn', 'Knight', 'Bishop', 'Rook', 'Queen', 'King'];
+export const PIECE_NAMES = ['', N_('Pawn'), N_('Knight'), N_('Bishop'), N_('Rook'), N_('Queen'), N_('King')];
 export const PIECE_VALUE = [0, 100, 320, 330, 500, 900, 2000];
 
 const KNIGHT = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]];

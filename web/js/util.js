@@ -1,5 +1,7 @@
 // Small shared helpers: math, easing, seeded random numbers, DOM.
 
+import { locale } from './i18n.js';
+
 export const TAU = Math.PI * 2;
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -68,7 +70,7 @@ export function el(tag, attrs = {}, ...children) {
   return e;
 }
 
-export const fmt = (n) => Math.round(n).toLocaleString('en-US');
+export const fmt = (n) => Math.round(n).toLocaleString(locale());
 
 export function formatTime(sec) {
   sec = Math.max(0, Math.round(sec));

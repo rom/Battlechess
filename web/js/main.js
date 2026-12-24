@@ -12,6 +12,8 @@ import { Game } from './game.js';
 import { Position } from './chess.js';
 import { LEVELS, levelFEN, boardLum } from './levels.js';
 import { clamp } from './util.js';
+import { pickLang, setLang } from './i18n.js';
+import { mountFlags, showFlags } from './flags.js';
 
 const DEFAULT_SERVER = { defaultDifficulty: 'normal', lives: 3, theme: 'aurora', musicVolume: 0.6, sfxVolume: 0.8, tideTurns: 12, fightTimeLimit: 60, unlockAll: false, exitUrl: '', scores: true, version: 'dev' };
 
@@ -32,6 +34,8 @@ class App {
     this.framed = window.parent !== window;
     this.canExit = this.framed || !!server.exitUrl;
     this.store = new Store(server);
+    setLang(pickLang(this.store.settings.lang)); // before the first screen
+    mountFlags((lang) => this.store.set({ lang }));
     this.input = new Input(this.store);
     this.audio = new AudioEngine();
     this.mode = 'menu';
@@ -141,6 +145,8 @@ class App {
 
   updateInteractive() {
     document.body.classList.toggle('modal', this.ui.modalOpen);
+    // The flags show on every screen, but not while a battle is running.
+    showFlags(this.ui.modalOpen && !this.ui.top.play);
   }
 
   pause() {

@@ -7,6 +7,7 @@
 // the light fighter, dark squares the dark one (health and damage).
 
 import { clamp, lerp, TAU, rng, angleDiff, hexToRgb, rgba, mix, shade, dist } from './util.js';
+import { N_, t } from './i18n.js';
 import { FIGHTERS, fighterFor, sideMod } from './fighters.js';
 import { sprite } from './pieces.js';
 import { Particles, glowSprite as glow } from './fx.js';
@@ -102,6 +103,8 @@ export class ArenaScene {
 
   buildHud() {
     const s = this.app.store.settings;
+    this.labels = []; // [element, English text], see relabelHud()
+    const label = (tag, text) => { const e = el(tag); this.labels.push([e, text]); return e; };
     const card = (f) => {
       const tint = f.side > 0 ? s.lightColor : s.darkColor;
       const icon = el('img', { class: 'fcard-icon', alt: '', src: iconURL(f.type, f.side, tint, f.boss ? f.boss.color : null, 96) });
@@ -110,9 +113,9 @@ export class ArenaScene {
       const c = el('div', { class: `fcard ${f.isPlayer ? 'me' : 'foe'} ${f.side > 0 ? 'light' : 'dark'}` },
         icon,
         el('div', { class: 'fcard-body' },
-          el('div', { class: 'fcard-name' }, el('b', { text: f.name }), el('span', { text: f.isPlayer ? 'YOU' : f.boss ? 'BOSS' : 'FOE' })),
+          el('div', { class: 'fcard-name' }, label('b', f.name), label('span', f.isPlayer ? N_('YOU') : f.boss ? N_('BOSS') : N_('FOE'))),
           bar,
-          el('div', { class: 'fcard-sp' }, el('span', { text: f.def.special.label }), sp)));
+          el('div', { class: 'fcard-sp' }, label('span', f.def.special.label), sp)));
       f.hud = { card: c, fill: bar.querySelector('.hpbar-fill'), lag: bar.querySelector('.hpbar-lag'), sp: sp.querySelector('.spbar-fill'), lagV: 1 };
       return c;
     };
@@ -128,14 +131,17 @@ export class ArenaScene {
     // touch controls
     this.touch = el('div', { class: 'touch-ctl' + (s.leftHanded ? ' lefty' : '') });
     const stick = el('div', { class: 'stick' }, el('div', { class: 'stick-knob' }));
-    const fire = el('button', { class: 'tbtn fire', 'aria-label': 'Attack' }, '⚔');
-    const spec = el('button', { class: 'tbtn special', 'aria-label': 'Special' }, '✦');
+    const fire = el('button', { class: 'tbtn fire', 'aria-label': t('Attack') }, '⚔');
+    const spec = el('button', { class: 'tbtn special', 'aria-label': t('Special') }, '✦');
     this.touch.append(stick, el('div', { class: 'tbtns' }, spec, fire));
     this.bindTouch(stick, fire, spec);
     this.hud.append(this.touch);
     this.app.hudLayer.append(this.hud);
+    this.relabelHud();
     this.updateTouchVisibility();
   }
+
+  relabelHud() { for (const [e, text] of this.labels) e.textContent = t(text); }
 
   updateTouchVisibility() {
     this.touch.classList.toggle('on', this.app.input.touchActive);
@@ -242,7 +248,7 @@ export class ArenaScene {
       for (const f of this.fighters) f.spawn = clamp(this.phaseT / 1.2, 0, 1);
       if (this.phaseT >= 1.8) {
         this.phase = 'fight'; this.phaseT = 0;
-        this.banner(this.enemy.boss ? 'SURVIVE!' : 'FIGHT!', 'go', 700); this.app.audio.sfx('go');
+        this.banner(this.enemy.boss ? t('SURVIVE!') : t('FIGHT!'), 'go', 700); this.app.audio.sfx('go');
         if (this.enemy.boss) this.app.audio.sfx('roar');
         for (const f of this.fighters) f.startHp = f.hp;
       }
@@ -523,7 +529,7 @@ export class ArenaScene {
     for (let i = 0; i < phases.length; i++) if (hpf <= phases[i].at) idx = i;
     if (idx > f.phaseIdx) {
       f.phaseIdx = idx;
-      this.banner(idx === phases.length - 1 && f.boss.mega ? 'FINAL FORM' : 'ENRAGED', 'boss', 1100);
+      this.banner(idx === phases.length - 1 && f.boss.mega ? t('FINAL FORM') : t('ENRAGED'), 'boss', 1100);
       this.app.audio.sfx('roar');
       this.fx.ring(f.x, f.y, f.boss.color, 400, 0.8, 14);
       this.shake = 18;
@@ -645,7 +651,7 @@ export class ArenaScene {
       // time up: the healthier fighter (relative) wins; the defender wins ties
       const [a, d] = this.fighters;
       loser = a.hp / a.maxHp > d.hp / d.maxHp + 0.001 ? d : a;
-      this.banner('TIME!', 'go', 900);
+      this.banner(t('TIME!'), 'go', 900);
     }
     loser.dead = true;
     loser.hp = Math.max(0, loser.hp);
@@ -661,7 +667,7 @@ export class ArenaScene {
     this.shake = 22;
     this.app.audio.sfx('ko');
     const winner = loser === this.player ? this.enemy : this.player;
-    setTimeout(() => this.banner(winner.isPlayer ? 'VICTORY' : 'DEFEATED', winner.isPlayer ? 'win' : 'lose', 0), 250);
+    setTimeout(() => this.banner(winner.isPlayer ? t('VICTORY') : t('DEFEATED'), winner.isPlayer ? 'win' : 'lose', 0), 250);
   }
 
   end() {

@@ -11,6 +11,7 @@ import { LEVELS, CHAPTERS, difficulty, levelFEN, boardLum, tideBalance, levelCap
 import { winOdds } from './fighters.js';
 import { Searcher } from './ai.js';
 import { clamp } from './util.js';
+import { N_, t } from './i18n.js';
 
 const CAPTURE_POINTS = [0, 100, 300, 300, 500, 900, 0];
 
@@ -45,7 +46,8 @@ export class Game {
   saveRun(run) { this.app.store.saveRun(run); }
 
   rank(xp) {
-    const ranks = ['Recruit', 'Squire', 'Knight-Errant', 'Knight', 'Banneret', 'Captain', 'Champion', 'Warlord', 'Grandmaster', 'Legend'];
+    // 'Knight ' with a space: the chess piece has another name in Swedish.
+    const ranks = [N_('Recruit'), N_('Squire'), N_('Knight-Errant'), N_('Knight '), N_('Banneret'), N_('Captain'), N_('Champion'), N_('Warlord'), N_('Grandmaster'), N_('Legend')];
     return ranks[Math.min(ranks.length - 1, Math.floor(Math.sqrt(xp / 400)))];
   }
 
@@ -129,6 +131,14 @@ export class Game {
       check: L.pos.inCheck(L.pos.turn), rank: run ? this.rank(run.xp) : '',
       log: L.moveLog,
     });
+  }
+
+  // The board HUD in a new language, below whatever else is on screen.
+  relabelHud() {
+    const over = [...this.app.hudLayer.querySelectorAll('.arena-hud')];
+    this.hud = this.app.ui.boardHud(this);
+    this.app.hudLayer.append(...over);
+    this.updateHud();
   }
 
   // --- turns ----------------------------------------------------------------------
@@ -267,7 +277,7 @@ export class Game {
       const attackerWon = Math.random() < p;
       const winnerHp = clamp(0.25 + Math.random() * 0.6 * (attackerWon ? p : 1 - p) + 0.15, 0.1, 1);
       const playerWon = attackerWon === (attacker > 0);
-      app.ui.toast(playerWon ? 'Fight won!' : 'Fight lost!', playerWon ? 'good' : 'bad');
+      app.ui.toast(playerWon ? t('Fight won!') : t('Fight lost!'), playerWon ? 'good' : 'bad');
       app.audio.sfx(playerWon ? 'win' : 'hurt');
       return { attackerWon, winnerHp, playerWon, flawless: false, quick: true };
     }
@@ -299,19 +309,19 @@ export class Game {
     const after = tideBalance(L.lum);
     if (Math.sign(before) !== Math.sign(after)) {
       this.app.audio.sfx('tide');
-      this.app.ui.toast(after > 0 ? '☀ The tide turns to light' : '☾ The tide turns to darkness', after > 0 ? 'light' : 'dark');
+      this.app.ui.toast(after > 0 ? '☀ ' + t('The tide turns to light') : '☾ ' + t('The tide turns to darkness'), after > 0 ? 'light' : 'dark');
     }
     this.noteRepetition();
     this.updateHud();
-    let outcome = null, reason = '';
-    if (pos.kings[1] < 0) { outcome = 'win'; reason = L.def.boss ? `${L.def.boss.name} has fallen!` : 'The dark king has fallen in battle!'; }
-    else if (pos.kings[0] < 0) { outcome = 'lose'; reason = 'Your king has fallen in battle.'; }
+    let outcome = null, reason = null; // reason() gives the text
+    if (pos.kings[1] < 0) { outcome = 'win'; reason = () => (L.def.boss ? t('{name} has fallen!', { name: t(L.def.boss.name) }) : t('The dark king has fallen in battle!')); }
+    else if (pos.kings[0] < 0) { outcome = 'lose'; reason = () => t('Your king has fallen in battle.'); }
     else {
       const st = status(pos);
-      if (st === 'checkmate') { outcome = pos.turn < 0 ? 'win' : 'lose'; reason = 'Checkmate!'; }
-      else if (st === 'stalemate') { outcome = 'draw'; reason = 'Stalemate.'; }
-      else if (pos.half >= 100) { outcome = 'draw'; reason = 'Fifty moves without a fight or pawn move.'; }
-      else if ((L.history.get(pos.key()) || 0) >= 3) { outcome = 'draw'; reason = 'Threefold repetition.'; }
+      if (st === 'checkmate') { outcome = pos.turn < 0 ? 'win' : 'lose'; reason = () => t('Checkmate!'); }
+      else if (st === 'stalemate') { outcome = 'draw'; reason = () => t('Stalemate.'); }
+      else if (pos.half >= 100) { outcome = 'draw'; reason = () => t('Fifty moves without a fight or pawn move.'); }
+      else if ((L.history.get(pos.key()) || 0) >= 3) { outcome = 'draw'; reason = () => t('Threefold repetition.'); }
       else if (pos.inCheck(pos.turn)) this.app.audio.sfx('check');
     }
     if (!outcome) return false;
@@ -329,13 +339,13 @@ export class Game {
   levelScore() {
     const L = this.L, n = L.n;
     const parts = [
-      ['Level cleared', 2000 + 1000 * n],
-      ['Pieces captured', L.captureValue],
-      ['Fights won', L.fightsWon * 150],
-      ['Flawless fights', L.flawless * 100],
-      ['Swift victory', Math.max(0, 2000 - 40 * L.playerMoves)],
+      [N_('Level cleared'), 2000 + 1000 * n],
+      [N_('Pieces captured'), L.captureValue],
+      [N_('Fights won'), L.fightsWon * 150],
+      [N_('Flawless fights'), L.flawless * 100],
+      [N_('Swift victory'), Math.max(0, 2000 - 40 * L.playerMoves)],
     ];
-    if (L.def.boss) parts.push(['Boss defeated', 3000]);
+    if (L.def.boss) parts.push([N_('Boss defeated'), 3000]);
     const raw = Math.min(levelCap(n), parts.reduce((s, p) => s + p[1], 0));
     const total = Math.floor(raw * L.diff.mult);
     return { parts, raw, mult: L.diff.mult, total };
@@ -400,7 +410,7 @@ export class Game {
     if (!this.L || this.L.over) return;
     this.L.over = true;
     this.app.resume();
-    await this.levelLost('You forfeited the battle.');
+    await this.levelLost(() => t('You forfeited the battle.'));
   }
 
   // Leave a level without penalty (the level restarts next time).
